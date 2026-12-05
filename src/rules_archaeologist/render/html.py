@@ -16,6 +16,8 @@ from rules_archaeologist.fmt import esc, join_words, plural
 from rules_archaeologist.langs import LANG_NAME
 from rules_archaeologist.models import KIND_LABEL, KINDS, Dig, Rule
 
+from .presentation import enhance_report
+
 CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:"
 
 LIGHT = {
@@ -210,6 +212,7 @@ def _rubric() -> str:
 <p class="note small">Confidence starts from the kind of find (constraints and validation messages highest, bare fixed numbers lowest), rises when the names carry business words (balance, fee, rate, score, status...) and when the action is clear, and falls for technical names (loop counters, file status, cursors). High is 0.75 or more, medium 0.50 or more. A rule counts as written down when a comment within three lines, or a line of a Markdown or text file in the folder, mentions its constant and one of its business words. Same code in, same catalogue out.</p>"""
 
 
+@enhance_report
 def render_html(d: Dig) -> str:
     head, tail = story.finding_parts(d)
     title = story.finding(d)

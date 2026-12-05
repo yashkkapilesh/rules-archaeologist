@@ -1,0 +1,17 @@
+{
+  "id": "rules-archaeologist",
+  "title": "Rules Archaeologist",
+  "category": "business-analysis",
+  "summary": "Recover the rules your legacy code remembers.",
+  "useCase": "Extract candidate business rules from supported legacy code, inspect the source file and line, and compare them against supplied documentation. Results are heuristic findings for review, not guaranteed complete behavior.",
+  "output": "A plain-English rules catalogue, confidence and documentation flags, CSV, HTML report and share card.",
+  "platform": "Python CLI + report",
+  "type": "tool",
+  "rank": -50,
+  "helpers": [],
+  "image": "assets/tools/rules-archaeologist-900.webp",
+  "imageAlt": "Conceptual editorial cover for Rules Archaeologist.",
+  "repository": "https://github.com/yashkkapilesh/rules-archaeologist",
+  "download": "downloads/tools/rules-archaeologist-source.zip",
+  "page": "resources/rules-archaeologist.html"
+}
