@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rules-archaeologist"
+version = "0.1.0"
+description = "Dig the business rules out of legacy code (COBOL, PL/SQL, SQL, Java, C#, Python, JS) into a plain-English catalogue with file:line traceability and confidence."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "yashkkapilesh" }]
+keywords = ["business-rules", "legacy-modernization", "cobol", "plsql", "business-analysis", "product-management", "cli"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Documentation",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.4"]
+
+[project.urls]
+Homepage = "https://github.com/yashkkapilesh/rules-archaeologist"
+Issues = "https://github.com/yashkkapilesh/rules-archaeologist/issues"
+Changelog = "https://github.com/yashkkapilesh/rules-archaeologist/blob/main/CHANGELOG.md"
+
+[project.scripts]
+rules-archaeologist = "rules_archaeologist.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rules_archaeologist"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+src = ["src", "tests"]
+extend-exclude = ["examples", "src/rules_archaeologist/demo"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101", "RUF001", "RUF002", "RUF003", "S324"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "E501"]
+"src/rules_archaeologist/textfit.py" = ["E501"]
+"src/rules_archaeologist/render/*.py" = ["E501"]
+"src/rules_archaeologist/dig.py" = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["rules_archaeologist"]

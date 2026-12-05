@@ -1,0 +1,207 @@
+rules-archaeologist  legacy-bank  COBOL, PL/SQL, Java, C#, SQL, Python
+
+We found 60 undocumented business rules in legacy-bank
+Dug through 9 files and 380 lines of COBOL, PL/SQL, Java, C#, SQL and Python: 66
+rules in 7 domains, 53 with high confidence. 6 written down in comments or 1
+document. The richest layer is plsql/packages with 19 finds.
+
+  Layer Folder                            Language       Lines  Finds  Undoc
+  1     csharp/online                     C#                30      4      4
+  2     java/kyc                          Java              45      4      4
+  3     etl                               Python            24      6      6
+  4     plsql/packages                    PL/SQL           119     19     16
+  5     sql/schema                        SQL               25      8      8
+  6     cobol/batch                       COBOL            115     18     15
+  7     cobol/copybooks                   COBOL             22      7      7
+
+Credit and lending  (14)
+     7*G2   When annual income is more than 200,000 and number of documents is
+            below 2, reject with “High-income applicants need two proofs of
+            income”.
+            java/kyc/KycValidator.java:23  high  validation
+     8*I2   Credit score ÷ 100 chooses the outcome by a table: 8 → “LOW”; 7 →
+            “MEDIUM”; 6 → “HIGH”; anything else → “DECLINE”.
+            java/kyc/KycValidator.java:34  high  lookup
+    15*A4   Maximum unsecured is fixed at 50,000.
+            plsql/packages/loan_approval.pkb:3  medium  constant
+    16 A4   Minimum score is fixed at 580.
+            plsql/packages/loan_approval.pkb:4  medium  constant
+    17*A4   Risk premium is fixed at 0.0175 (1.75%).
+            plsql/packages/loan_approval.pkb:5  high  rate
+    18 C4   When credit score is below minimum score (580), reject with “Credit
+            score below the minimum of 580” (error -20010).
+            plsql/packages/loan_approval.pkb:21  high  validation
+    19*C4   When debt-to-income is more than 0.43, set decision to “DECLINE”.
+            plsql/packages/loan_approval.pkb:26  high  threshold
+    20*C4   When debt-to-income is more than 0.36, set decision to “REFER”.
+            plsql/packages/loan_approval.pkb:28  high  threshold
+    21*D4   When loan amount is more than maximum unsecured (50,000) and
+            collateral value is 0, set decision to “REFER”.
+            plsql/packages/loan_approval.pkb:32  high  threshold
+    22*D4   When loan-to-value is more than 0.8, call require mortgage
+            insurance.
+            plsql/packages/loan_approval.pkb:37  high  threshold
+    23*E4   Employment type sets risk weight by a table: “SALARIED” → 1.0;
+            “SELF” → 1.25; “CONTRACT” → 1.15; “RETIRED” → 1.1; and 1 more.
+            plsql/packages/loan_approval.pkb:41  high  lookup
+    24*E4   When months since employment start is below 24, set decision to
+            “REFER”.
+            plsql/packages/loan_approval.pkb:49  high  date
+    25*F4   When credit score is at least 760 and debt-to-income is at most
+            0.28, set decision to “FASTTRACK”.
+            plsql/packages/loan_approval.pkb:53  high  threshold
+    37*G5   Principal is at least 1,000 (the database rejects any other value in
+            loans).
+            sql/schema/accounts.sql:14  high  constraint
+
+Payments and transfers  (14)
+     1*E1   When amount is at most 0, reject with “Transfer amount must be
+            positive”.
+            csharp/online/TransferPolicy.cs:12  high  validation
+     2*G1   When channel is “MOBILE” and amount is more than mobile deposit
+            limit (5,000), reject with “Mobile transfers are limited to 5,000
+            per day”.
+            csharp/online/TransferPolicy.cs:16  high  validation
+     3*H1   When is international and tenure months is below 6, reject with
+            “International wires need six months of account history”.
+            csharp/online/TransferPolicy.cs:20  high  validation
+     4*J1   When amount is more than 25,000, set requires callback to true.
+            csharp/online/TransferPolicy.cs:24  high  threshold
+    12*G3   When amount is at least 10,000, add flag for CTR to lines.
+            etl/statement_rules.py:13  high  threshold
+    27*I4   When amount is below minimum due, reject with “Payment is less than
+            the minimum amount due” (error -20031).
+            plsql/packages/payment_rules.pkb:13  high  validation
+    28 J4   When days late is more than 15, set late fee to the greater of (25,
+            amount × 0.05).
+            plsql/packages/payment_rules.pkb:20  high  date
+    29*J4   When days late is more than 90, set status to “DEFAULT”.
+            plsql/packages/payment_rules.pkb:24  high  date
+    30*J4   When days late is more than 30, set status to “DELINQ”.
+            plsql/packages/payment_rules.pkb:26  high  date
+    32*L4   When today total + amount is more than 10,000, reject with “Daily
+            transfer limit of 10,000 exceeded” (error -20040).
+            plsql/packages/payment_rules.pkb:40  high  validation
+    33*L4   When amount is more than 3,000, call hold for review.
+            plsql/packages/payment_rules.pkb:43  high  threshold
+    48*E6   When ATM withdrawals is more than 4, calculate ATM fee as (ATM
+            withdrawals - 4) × 2.50.
+            cobol/batch/FEEASSES.cbl:40  high  threshold
+    58*L6   When days since transaction is more than 365, set account status to
+            “D” (dormant).
+            cobol/batch/INTCALC.cbl:55  high  date
+    59*L6   When account status is “D” (dormant) and days since transaction is
+            more than 1,095, reject with “ESCHEAT REVIEW REQUIRED”.
+            cobol/batch/INTCALC.cbl:58  high  validation
+
+Account lifecycle  (11)
+    11*E3   When balance is below 0 and status is “C”, reject with “Cannot
+            produce a statement for a closed account in deficit”.
+            etl/statement_rules.py:10  high  validation
+    31*K4   Status is translated by a table: “DEFAULT” → “D”; “DELINQ” → “L”;
+            “CURRENT” → “C”; anything else → “C”.
+            plsql/packages/payment_rules.pkb:31  high  lookup
+    35*C5   Status is one of “A”, “D”, “C” or “F” (the database rejects any
+            other value in accounts).
+            sql/schema/accounts.sql:5  high  constraint
+    38*G5   Term months is between 12 and 360 (the database rejects any other
+            value in loans).
+            sql/schema/accounts.sql:15  high  constraint
+    40*H5   Status is one of “C”, “L”, “D” or “P” (the database rejects any
+            other value in loans).
+            sql/schema/accounts.sql:17  high  constraint
+    49*E6   When account status is “C” (closed) and account balance is below 0,
+            reject with “NEGATIVE BALANCE ON CLOSED ACCOUNT”.
+            cobol/batch/FEEASSES.cbl:43  high  validation
+    52*I6   When account status is “C” or “F” (closed or frozen), run read
+            account.
+            cobol/batch/INTCALC.cbl:27  high  status
+    60*F7   Account status “A” means active.
+            cobol/copybooks/ACCTREC.cpy:10  medium  status
+    61*F7   Account status “D” means dormant.
+            cobol/copybooks/ACCTREC.cpy:11  medium  status
+    62*G7   Account status “C” means closed.
+            cobol/copybooks/ACCTREC.cpy:12  medium  status
+    63*G7   Account status “F” means frozen.
+            cobol/copybooks/ACCTREC.cpy:13  medium  status
+
+Interest and rates  (9)
+    14*K3   When year interest is at least 10, return form “1099-INT”, amount
+            round(year interest.
+            etl/statement_rules.py:22  high  date
+    26*G4   When APR is more than 0.2499, set APR to 0.2499.
+            plsql/packages/loan_approval.pkb:64  high  threshold
+    39*H5   Interest rate is below 0.25 (the database rejects any other value in
+            loans).
+            sql/schema/accounts.sql:16  high  constraint
+    51*G6   Bonus rate is fixed at 0.0025 (0.25%).
+            cobol/batch/INTCALC.cbl:13  high  rate
+    53*I6   Account type sets interest rate by a table: “SAV” → 0.0125; “MMA” →
+            0.0210; “CD1” → 0.0350; “CD5” → 0.0425; and 2 more.
+            cobol/batch/INTCALC.cbl:31  high  lookup
+    54*K6   When account balance is more than 100,000, add bonus rate (0.0025)
+            to interest rate.
+            cobol/batch/INTCALC.cbl:45  high  threshold
+    55*K6   When account balance is below 500, set interest rate to 0.
+            cobol/batch/INTCALC.cbl:48  high  threshold
+    56*K6   When customer tier is “P” (premier) and account type is “SAV”, add
+            0.0015 to interest rate.
+            cobol/batch/INTCALC.cbl:51  high  status
+    57*L6   Calculate monthly interest as account balance × interest rate ÷ 12.
+            cobol/batch/INTCALC.cbl:54  medium  constant
+
+Customer eligibility  (8)
+     5*E2   When age is below 18, reject with “Applicant must be 18 or older”.
+            java/kyc/KycValidator.java:16  high  validation
+     6*E2   When country is not “US”, reject with “Only US residents can open an
+            account online”.
+            java/kyc/KycValidator.java:19  high  validation
+    13*H3   When not e statements and tier is not “P”, add charge (“PAP”, paper
+            statement fee (2.00)) to lines.
+            etl/statement_rules.py:16  high  status
+    41*K5   Tier is one of “P”, “S” or “T” (the database rejects any other value
+            in customers).
+            sql/schema/accounts.sql:22  high  constraint
+    45*D6   When customer tier is “T” (student) and customer age is below 25,
+            set maintenance fee to 0.
+            cobol/batch/FEEASSES.cbl:31  high  date
+    64*J7   Customer tier “P” means premier.
+            cobol/copybooks/ACCTREC.cpy:18  medium  status
+    65*K7   Customer tier “S” means standard.
+            cobol/copybooks/ACCTREC.cpy:19  medium  status
+    66*K7   Customer tier “T” means student.
+            cobol/copybooks/ACCTREC.cpy:20  medium  status
+
+Fees and charges  (6)
+     9*B3   Paper statement fee is fixed at 2.00.
+            etl/statement_rules.py:3  medium  constant
+    10*B3   Fee codes maps “MNT” → “Monthly maintenance”; “ODF” → “Overdraft
+            item”; “ATM” → “Non-network ATM”; “WIR” → “Outgoing wire”; and 1
+            more.
+            etl/statement_rules.py:4  high  lookup
+    42 B6   Overdraft item fee is fixed at 35.00.
+            cobol/batch/FEEASSES.cbl:19  medium  constant
+    43*C6   When account balance is below 1,500 and customer tier is not “P”
+            (premier), set maintenance fee to 12.00.
+            cobol/batch/FEEASSES.cbl:24  high  threshold
+    44 C6   When customer age is at least 65, set maintenance fee to 0.
+            cobol/batch/FEEASSES.cbl:28  high  date
+    47 D6   When overdraft fee is more than 140, set overdraft fee to 140.
+            cobol/batch/FEEASSES.cbl:37  high  threshold
+
+Overdraft and limits  (3)
+    36*D5   Overdraft limit is between 0 and 2,500 (the database rejects any
+            other value in accounts).
+            sql/schema/accounts.sql:7  high  constraint
+    46*D6   When overdraft count is more than 0, calculate overdraft fee as
+            overdraft item fee × overdraft count.
+            cobol/batch/FEEASSES.cbl:34  medium  threshold
+    50*E6   In assess fees can reject with “ERROR: OVERDRAFT LIMIT EXCEEDED”.
+            cobol/batch/FEEASSES.cbl:48  high  validation
+
+Other  (1)
+    34*B5   Account type is one of “SAV”, “MMA”, “CD1”, “CD5” or “CHK” (the
+            database rejects any other value in accounts).
+            sql/schema/accounts.sql:4  high  constraint
+
+  * undocumented: no nearby comment or document mentions it

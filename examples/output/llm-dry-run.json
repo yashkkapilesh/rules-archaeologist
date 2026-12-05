@@ -1,0 +1,334 @@
+{
+ "rules": [
+  {
+   "id": "Raec542",
+   "sentence": "When amount is at most 0, reject with “Transfer amount must be positive”.",
+   "code": "if (t.Amount <= 0) { throw new ArgumentException(\"Transfer amount must be positive\");"
+  },
+  {
+   "id": "R33a502",
+   "sentence": "When channel is “MOBILE” and amount is more than mobile deposit limit (5,000), reject with “Mobile transfers are limited to 5,000 per day”.",
+   "code": "if (t.Channel == \"MOBILE\" && t.Amount > MobileDepositLimit) { throw new PolicyException(\"Mobile transfers are limited to 5,000 per day\");"
+  },
+  {
+   "id": "R24e78e",
+   "sentence": "When is international and tenure months is below 6, reject with “International wires need six months of account history”.",
+   "code": "if (t.IsInternational && c.TenureMonths < 6) { throw new PolicyException(\"International wires need six months of account history\");"
+  },
+  {
+   "id": "R788a5c",
+   "sentence": "When amount is more than 25,000, set requires callback to true.",
+   "code": "if (t.Amount > 25000) { t.RequiresCallback = true;"
+  },
+  {
+   "id": "R39e314",
+   "sentence": "When age is below 18, reject with “Applicant must be 18 or older”.",
+   "code": "if (age < 18) { throw new ValidationException(\"Applicant must be 18 or older\");"
+  },
+  {
+   "id": "Rd6d42e",
+   "sentence": "When country is not “US”, reject with “Only US residents can open an account online”.",
+   "code": "if (!applicant.getCountry().equals(\"US\")) { throw new ValidationException(\"Only US residents can open an account online\");"
+  },
+  {
+   "id": "R1a3aa4",
+   "sentence": "When annual income is more than 200,000 and number of documents is below 2, reject with “High-income applicants need two proofs of income”.",
+   "code": "if (annualIncome > 200000 && documents.size() < 2) { throw new ValidationException(\"High-income applicants need two proofs of income\");"
+  },
+  {
+   "id": "R37cee1",
+   "sentence": "Credit score ÷ 100 chooses the outcome by a table: 8 → “LOW”; 7 → “MEDIUM”; 6 → “HIGH”; anything else → “DECLINE”.",
+   "code": "switch (creditScore / 100) { case 8: return \"LOW\"; case 7:"
+  },
+  {
+   "id": "R578cd8",
+   "sentence": "Paper statement fee is fixed at 2.00.",
+   "code": "PAPER_STATEMENT_FEE = 2.00"
+  },
+  {
+   "id": "Re51d07",
+   "sentence": "Fee codes maps “MNT” → “Monthly maintenance”; “ODF” → “Overdraft item”; “ATM” → “Non-network ATM”; “WIR” → “Outgoing wire”; and 1 more.",
+   "code": "FEE_CODES = {\"MNT\": \"Monthly maintenance\", \"ODF\": \"Overdraft item\", \"ATM\": \"Non-network ATM\", \"WIR\": \"Outgoing wire\", \"PAP\": \"Paper statement\"}"
+  },
+  {
+   "id": "R90fa8d",
+   "sentence": "When balance is below 0 and status is “C”, reject with “Cannot produce a statement for a closed account in deficit”.",
+   "code": "if account.balance < 0 and account.status == \"C\": raise ValueError(\"Cannot produce a statement for a closed account in deficit\")"
+  },
+  {
+   "id": "R4c7de4",
+   "sentence": "When amount is at least 10,000, add flag for CTR to lines.",
+   "code": "if txn.amount >= 10000: lines.append(flag_for_ctr(txn))"
+  },
+  {
+   "id": "Ra820aa",
+   "sentence": "When not e statements and tier is not “P”, add charge (“PAP”, paper statement fee (2.00)) to lines.",
+   "code": "if not account.e_statements and account.tier != \"P\": lines.append(charge(account, \"PAP\", PAPER_STATEMENT_FEE))"
+  },
+  {
+   "id": "Rc4ec1c",
+   "sentence": "When year interest is at least 10, return form “1099-INT”, amount round(year interest.",
+   "code": "if year_interest >= 10: return {\"form\": \"1099-INT\", \"amount\": round(year_interest, 2)}"
+  },
+  {
+   "id": "R1f7abb",
+   "sentence": "Maximum unsecured is fixed at 50,000.",
+   "code": "c_max_unsecured  CONSTANT NUMBER := 50000;"
+  },
+  {
+   "id": "R7705b2",
+   "sentence": "Minimum score is fixed at 580.",
+   "code": "c_min_score      CONSTANT NUMBER := 580;"
+  },
+  {
+   "id": "Re257c0",
+   "sentence": "Risk premium is fixed at 0.0175 (1.75%).",
+   "code": "c_risk_premium   CONSTANT NUMBER := 0.0175;"
+  },
+  {
+   "id": "R155076",
+   "sentence": "When credit score is below minimum score (580), reject with “Credit score below the minimum of 580” (error -20010).",
+   "code": "IF p_credit_score < c_min_score THEN raise_application_error(-20010, 'Credit score below the minimum of 580');"
+  },
+  {
+   "id": "R996426",
+   "sentence": "When debt-to-income is more than 0.43, set decision to “DECLINE”.",
+   "code": "IF v_dti > 0.43 THEN v_decision := 'DECLINE';"
+  },
+  {
+   "id": "R55f30f",
+   "sentence": "When debt-to-income is more than 0.36, set decision to “REFER”.",
+   "code": "ELSIF v_dti > 0.36 THEN v_decision := 'REFER';"
+  },
+  {
+   "id": "R80e71b",
+   "sentence": "When loan amount is more than maximum unsecured (50,000) and collateral value is 0, set decision to “REFER”.",
+   "code": "IF p_loan_amount > c_max_unsecured AND p_collateral_value = 0 THEN v_decision := 'REFER';"
+  },
+  {
+   "id": "R50658c",
+   "sentence": "When loan-to-value is more than 0.8, call require mortgage insurance.",
+   "code": "IF v_ltv > 0.8 THEN require_mortgage_insurance(p_loan_amount);"
+  },
+  {
+   "id": "R5f00c1",
+   "sentence": "Employment type sets risk weight by a table: “SALARIED” → 1.0; “SELF” → 1.25; “CONTRACT” → 1.15; “RETIRED” → 1.1; and 1 more.",
+   "code": "v_risk_weight := CASE p_employment_type WHEN 'SALARIED' THEN 1.0 WHEN 'SELF'     THEN 1.25 WHEN 'CONTRACT' THEN 1.15"
+  },
+  {
+   "id": "R76b7f9",
+   "sentence": "When months since employment start is below 24, set decision to “REFER”.",
+   "code": "IF MONTHS_BETWEEN(SYSDATE, p_employment_start) < 24 THEN v_decision := 'REFER';"
+  },
+  {
+   "id": "R048548",
+   "sentence": "When credit score is at least 760 and debt-to-income is at most 0.28, set decision to “FASTTRACK”.",
+   "code": "IF p_credit_score >= 760 AND v_dti <= 0.28 THEN v_decision := 'FASTTRACK';"
+  },
+  {
+   "id": "Rdc87aa",
+   "sentence": "When APR is more than 0.2499, set APR to 0.2499.",
+   "code": "IF v_apr > 0.2499 THEN v_apr := 0.2499;"
+  },
+  {
+   "id": "R6ea1ff",
+   "sentence": "When amount is below minimum due, reject with “Payment is less than the minimum amount due” (error -20031).",
+   "code": "IF p_amount < v_min_due THEN raise_application_error(-20031, 'Payment is less than the minimum amount due');"
+  },
+  {
+   "id": "R1faeea",
+   "sentence": "When days late is more than 15, set late fee to the greater of (25, amount × 0.05).",
+   "code": "IF v_days_late > 15 THEN v_late_fee := GREATEST(25, p_amount * 0.05);"
+  },
+  {
+   "id": "Rae779c",
+   "sentence": "When days late is more than 90, set status to “DEFAULT”.",
+   "code": "IF v_days_late > 90 THEN v_status := 'DEFAULT';"
+  },
+  {
+   "id": "R72a92f",
+   "sentence": "When days late is more than 30, set status to “DELINQ”.",
+   "code": "ELSIF v_days_late > 30 THEN v_status := 'DELINQ';"
+  },
+  {
+   "id": "Rfde9e2",
+   "sentence": "Status is translated by a table: “DEFAULT” → “D”; “DELINQ” → “L”; “CURRENT” → “C”; anything else → “C”.",
+   "code": "SET status = DECODE(v_status, 'DEFAULT', 'D', 'DELINQ', 'L', 'CURRENT', 'C', 'C')"
+  },
+  {
+   "id": "Reea0f3",
+   "sentence": "When today total + amount is more than 10,000, reject with “Daily transfer limit of 10,000 exceeded” (error -20040).",
+   "code": "IF v_today_total + p_amount > 10000 THEN raise_application_error(-20040, 'Daily transfer limit of 10,000 exceeded');"
+  },
+  {
+   "id": "Rc90614",
+   "sentence": "When amount is more than 3,000, call hold for review.",
+   "code": "IF p_amount > 3000 AND is_new_payee(p_from, p_to) THEN hold_for_review(p_from, p_to, p_amount);"
+  },
+  {
+   "id": "Ref8467",
+   "sentence": "Account type is one of “SAV”, “MMA”, “CD1”, “CD5” or “CHK” (the database rejects any other value in accounts).",
+   "code": "acct_type        CHAR(3)      NOT NULL CHECK (acct_type IN ('SAV', 'MMA', 'CD1', 'CD5', 'CHK')),"
+  },
+  {
+   "id": "Rc90704",
+   "sentence": "Status is one of “A”, “D”, “C” or “F” (the database rejects any other value in accounts).",
+   "code": "status           CHAR(1)      DEFAULT 'A' CHECK (status IN ('A', 'D', 'C', 'F')),"
+  },
+  {
+   "id": "Rc21743",
+   "sentence": "Overdraft limit is between 0 and 2,500 (the database rejects any other value in accounts).",
+   "code": "overdraft_limit  NUMBER(9,2)  DEFAULT 0 CHECK (overdraft_limit BETWEEN 0 AND 2500),"
+  },
+  {
+   "id": "R0a77c3",
+   "sentence": "Principal is at least 1,000 (the database rejects any other value in loans).",
+   "code": "principal        NUMBER(13,2) CHECK (principal >= 1000),"
+  },
+  {
+   "id": "R8d8ab9",
+   "sentence": "Term months is between 12 and 360 (the database rejects any other value in loans).",
+   "code": "term_months      NUMBER(3)    CHECK (term_months BETWEEN 12 AND 360),"
+  },
+  {
+   "id": "R6f5961",
+   "sentence": "Interest rate is below 0.25 (the database rejects any other value in loans).",
+   "code": "interest_rate    NUMBER(6,5)  CHECK (interest_rate < 0.25),"
+  },
+  {
+   "id": "R27875f",
+   "sentence": "Status is one of “C”, “L”, “D” or “P” (the database rejects any other value in loans).",
+   "code": "status           CHAR(1)      DEFAULT 'C' CHECK (status IN ('C', 'L', 'D', 'P'))"
+  },
+  {
+   "id": "Rb3d62f",
+   "sentence": "Tier is one of “P”, “S” or “T” (the database rejects any other value in customers).",
+   "code": "tier             CHAR(1)      DEFAULT 'S' CHECK (tier IN ('P', 'S', 'T')),"
+  },
+  {
+   "id": "Re89372",
+   "sentence": "Overdraft item fee is fixed at 35.00.",
+   "code": "05  WS-OD-ITEM-FEE          PIC 9(3)V99   VALUE 35.00."
+  },
+  {
+   "id": "R7f18cc",
+   "sentence": "When account balance is below 1,500 and customer tier is not “P” (premier), set maintenance fee to 12.00.",
+   "code": "IF ACCT-BAL < 1500 AND NOT TIER-PREMIER MOVE 12.00 TO WS-MAINT-FEE END-IF"
+  },
+  {
+   "id": "Rbe793c",
+   "sentence": "When customer age is at least 65, set maintenance fee to 0.",
+   "code": "IF CUST-AGE NOT LESS THAN 65 MOVE 0 TO WS-MAINT-FEE END-IF"
+  },
+  {
+   "id": "Re3aa2b",
+   "sentence": "When customer tier is “T” (student) and customer age is below 25, set maintenance fee to 0.",
+   "code": "IF TIER-STUDENT AND CUST-AGE < 25 MOVE 0 TO WS-MAINT-FEE END-IF"
+  },
+  {
+   "id": "R7e00b8",
+   "sentence": "When overdraft count is more than 0, calculate overdraft fee as overdraft item fee × overdraft count.",
+   "code": "IF WS-OD-COUNT > 0 COMPUTE WS-OD-FEE = WS-OD-ITEM-FEE * WS-OD-COUNT END-IF"
+  },
+  {
+   "id": "R79d9e9",
+   "sentence": "When overdraft fee is more than 140, set overdraft fee to 140.",
+   "code": "IF WS-OD-FEE > 140 MOVE 140 TO WS-OD-FEE END-IF"
+  },
+  {
+   "id": "Rc956a3",
+   "sentence": "When ATM withdrawals is more than 4, calculate ATM fee as (ATM withdrawals - 4) × 2.50.",
+   "code": "IF WS-ATM-WITHDRAWALS > 4 COMPUTE WS-ATM-FEE = (WS-ATM-WITHDRAWALS - 4) * 2.50 END-IF"
+  },
+  {
+   "id": "R96df5a",
+   "sentence": "When account status is “C” (closed) and account balance is below 0, reject with “NEGATIVE BALANCE ON CLOSED ACCOUNT”.",
+   "code": "IF ACCT-CLOSED AND ACCT-BAL < 0 MOVE 'NEGATIVE BALANCE ON CLOSED ACCOUNT' TO WS-ERR-MSG PERFORM 9000-WRITE-EXCEPTION END-IF"
+  },
+  {
+   "id": "Rc322fb",
+   "sentence": "In assess fees can reject with “ERROR: OVERDRAFT LIMIT EXCEEDED”.",
+   "code": "DISPLAY 'ERROR: OVERDRAFT LIMIT EXCEEDED ' ACCT-NUMBER"
+  },
+  {
+   "id": "R77c6f5",
+   "sentence": "Bonus rate is fixed at 0.0025 (0.25%).",
+   "code": "05  WS-BONUS-RATE           PIC 9V9(5)    VALUE 0.0025."
+  },
+  {
+   "id": "R75c756",
+   "sentence": "When account status is “C” or “F” (closed or frozen), run read account.",
+   "code": "IF ACCT-CLOSED OR ACCT-FROZEN PERFORM 1000-READ-ACCOUNT GO TO 2000-EXIT END-IF"
+  },
+  {
+   "id": "R47fb28",
+   "sentence": "Account type sets interest rate by a table: “SAV” → 0.0125; “MMA” → 0.0210; “CD1” → 0.0350; “CD5” → 0.0425; and 2 more.",
+   "code": "EVALUATE ACCT-TYPE WHEN 'SAV' MOVE 0.0125 TO WS-INT-RATE WHEN 'MMA'"
+  },
+  {
+   "id": "R141b51",
+   "sentence": "When account balance is more than 100,000, add bonus rate (0.0025) to interest rate.",
+   "code": "IF ACCT-BAL IS GREATER THAN 100000 ADD WS-BONUS-RATE TO WS-INT-RATE END-IF"
+  },
+  {
+   "id": "R06327d",
+   "sentence": "When account balance is below 500, set interest rate to 0.",
+   "code": "IF ACCT-BAL < 500 MOVE 0 TO WS-INT-RATE END-IF"
+  },
+  {
+   "id": "Rbd9203",
+   "sentence": "When customer tier is “P” (premier) and account type is “SAV”, add 0.0015 to interest rate.",
+   "code": "IF TIER-PREMIER AND ACCT-TYPE = 'SAV' ADD 0.0015 TO WS-INT-RATE END-IF"
+  },
+  {
+   "id": "Rb6de27",
+   "sentence": "Calculate monthly interest as account balance × interest rate ÷ 12.",
+   "code": "COMPUTE WS-MONTHLY-INT ROUNDED = ACCT-BAL * WS-INT-RATE / 12"
+  },
+  {
+   "id": "R8666e7",
+   "sentence": "When days since transaction is more than 365, set account status to “D” (dormant).",
+   "code": "IF WS-DAYS-SINCE-TXN > 365 SET ACCT-DORMANT TO TRUE END-IF"
+  },
+  {
+   "id": "Ra93b8c",
+   "sentence": "When account status is “D” (dormant) and days since transaction is more than 1,095, reject with “ESCHEAT REVIEW REQUIRED”.",
+   "code": "IF ACCT-DORMANT AND WS-DAYS-SINCE-TXN > 1095 MOVE 'ESCHEAT REVIEW REQUIRED' TO WS-ERR-MSG END-IF"
+  },
+  {
+   "id": "R22bc30",
+   "sentence": "Account status “A” means active.",
+   "code": "88  ACCT-ACTIVE         VALUE 'A'."
+  },
+  {
+   "id": "Rd91b7d",
+   "sentence": "Account status “D” means dormant.",
+   "code": "88  ACCT-DORMANT        VALUE 'D'."
+  },
+  {
+   "id": "R537047",
+   "sentence": "Account status “C” means closed.",
+   "code": "88  ACCT-CLOSED         VALUE 'C'."
+  },
+  {
+   "id": "R9195b6",
+   "sentence": "Account status “F” means frozen.",
+   "code": "88  ACCT-FROZEN         VALUE 'F'."
+  },
+  {
+   "id": "R23d31c",
+   "sentence": "Customer tier “P” means premier.",
+   "code": "88  TIER-PREMIER        VALUE 'P'."
+  },
+  {
+   "id": "Rdbc786",
+   "sentence": "Customer tier “S” means standard.",
+   "code": "88  TIER-STANDARD       VALUE 'S'."
+  },
+  {
+   "id": "Rc9c22d",
+   "sentence": "Customer tier “T” means student.",
+   "code": "88  TIER-STUDENT        VALUE 'T'."
+  }
+ ]
+}

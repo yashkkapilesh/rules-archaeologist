@@ -1,0 +1,26 @@
+name: Bug report
+description: A crash, a missed rule, a false find or a garbled sentence
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not paste proprietary code. Make up the five or ten lines that reproduce the problem.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: The command you ran, what you expected and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal code to reproduce (made up)
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: rules-archaeologist version, Python version, OS
+      placeholder: rules-archaeologist 0.1.0, Python 3.12, macOS
+    validations:
+      required: true

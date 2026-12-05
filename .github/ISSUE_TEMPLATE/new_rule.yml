@@ -1,0 +1,28 @@
+name: New detector, language or vocabulary
+description: A rule pattern it misses, a language it does not read, or an abbreviation it should expand
+labels: [detectors]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of change?
+      options:
+        - Missed business rule pattern
+        - False find (not a business rule)
+        - New language
+        - Abbreviation or domain word
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example code (made up)
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: The sentence you expected
+    validations:
+      required: true
